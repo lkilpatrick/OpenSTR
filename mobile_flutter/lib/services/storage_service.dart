@@ -11,7 +11,13 @@ class StorageService {
 
   final _secureStorage = const FlutterSecureStorage();
 
+  /// Last token read or written, for places that need it synchronously
+  /// (for example image requests, which must send the Authorization header).
+  String? _cachedToken;
+  String? get cachedAccessToken => _cachedToken;
+
   Future<void> saveAccessToken(String token) async {
+    _cachedToken = token;
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_accessTokenKey, token);
@@ -23,12 +29,15 @@ class StorageService {
   Future<String?> getAccessToken() async {
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(_accessTokenKey);
+      _cachedToken = prefs.getString(_accessTokenKey);
+    } else {
+      _cachedToken = await _secureStorage.read(key: _accessTokenKey);
     }
-    return _secureStorage.read(key: _accessTokenKey);
+    return _cachedToken;
   }
 
   Future<void> clearAccessToken() async {
+    _cachedToken = null;
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_accessTokenKey);

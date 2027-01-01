@@ -693,6 +693,7 @@ class _CleanDetailScreenState extends State<CleanDetailScreen> {
                   borderRadius: BorderRadius.circular(8),
                   child: Image.network(
                     photoUrl,
+                    headers: ApiService().imageHeaders,
                     width: 100,
                     height: 100,
                     fit: BoxFit.cover,

@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import multer from 'multer';
-import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { pool } from '../db/pool';
 
 const router = Router();
@@ -13,10 +13,23 @@ const storage = multer.diskStorage({
     cb(null, PHOTO_DIR);
   },
   filename: (_req, file, cb) => {
-    cb(null, `guest-${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`);
+    cb(null, `guest-${crypto.randomUUID()}${GUEST_EXTENSIONS[file.mimetype] ?? '.jpg'}`);
   },
 });
-const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
+const GUEST_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+};
+const upload = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype in GUEST_EXTENSIONS) cb(null, true);
+    else cb(new Error('Only JPEG, PNG, and WebP images are allowed'));
+  },
+});
 
 // Simple in-memory rate limiter: 10 req/min per IP
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme.dart';
+import '../../services/api_service.dart';
 
 class PhotoViewItem {
   final String url;
@@ -88,6 +89,7 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
                 child: Center(
                   child: Image.network(
                     p.url,
+                    headers: ApiService().imageHeaders,
                     fit: BoxFit.contain,
                     loadingBuilder: (context, child, progress) {
                       if (progress == null) return child;
