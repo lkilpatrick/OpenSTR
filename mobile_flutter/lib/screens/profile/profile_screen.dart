@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../theme.dart';
@@ -107,45 +108,47 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Dev settings
-        Card(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: Text(
-                  'DEVELOPER',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: OceanTheme.textSecondary,
-                    letterSpacing: 1,
+        // Developer settings: debug builds only, so release builds can't bypass the on-site check
+        if (kDebugMode) ...[
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Text(
+                    'DEVELOPER',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: OceanTheme.textSecondary,
+                      letterSpacing: 1,
+                    ),
                   ),
                 ),
-              ),
-              SwitchListTile(
-                title: const Text('Simulate WiFi Connected'),
-                subtitle: Text(
-                  network.devOverride
-                      ? 'Override ON — acting as local'
-                      : 'Override OFF — using real check',
-                  style: const TextStyle(fontSize: 12),
+                SwitchListTile(
+                  title: const Text('Simulate WiFi Connected'),
+                  subtitle: Text(
+                    network.devOverride
+                        ? 'Override ON — acting as local'
+                        : 'Override OFF — using real check',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  secondary: Icon(
+                    network.isLocal ? Icons.wifi : Icons.wifi_off,
+                    color: network.isLocal
+                        ? OceanTheme.success
+                        : OceanTheme.textSecondary,
+                  ),
+                  value: network.devOverride,
+                  activeColor: OceanTheme.primary,
+                  onChanged: (val) => network.setDevOverride(val),
                 ),
-                secondary: Icon(
-                  network.isLocal ? Icons.wifi : Icons.wifi_off,
-                  color: network.isLocal
-                      ? OceanTheme.success
-                      : OceanTheme.textSecondary,
-                ),
-                value: network.devOverride,
-                activeColor: OceanTheme.primary,
-                onChanged: (val) => network.setDevOverride(val),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
+        ],
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(

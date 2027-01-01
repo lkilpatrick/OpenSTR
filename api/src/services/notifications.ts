@@ -6,6 +6,10 @@ interface PushPayload {
 }
 
 export async function sendPushNotification(payload: PushPayload): Promise<void> {
+  // The Flutter app can't receive Expo push notifications (see #48), so this
+  // is off unless EXPO_PUSH_ENABLED=true (for an Expo-based client).
+  if (process.env.EXPO_PUSH_ENABLED !== 'true') return;
+
   const message = {
     to: payload.token,
     sound: 'default',
