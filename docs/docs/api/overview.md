@@ -74,7 +74,7 @@ api/
 - **Task completion tracking** — Per-room checklists with before/after photo evidence
 - **Supply management** — Alert system for low-stock supplies
 - **Cleaner analytics** — Performance metrics, compliance scores, and comparison tools
-- **Push notifications** — Expo-based notifications to mobile cleaners
+- **Push notifications** — Expo-based notifications to mobile cleaners (not yet received by the Flutter app, see #48)
 - **Guest interface** — Public property guides, issue reporting, and messaging
 - **Rate limiting** — In-memory throttling on guest-facing endpoints
 

@@ -28,6 +28,7 @@ and every contribution helps.
 
 ### Prerequisites
 - Node.js 20+
+- Flutter (stable channel), for the mobile app
 - Docker + Docker Compose
 - Git
 
@@ -35,8 +36,8 @@ and every contribution helps.
 
 ```bash
 # Clone
-git clone https://github.com/[your-username]/openstr.git
-cd openstr
+git clone https://github.com/lkilpatrick/OpenSTR.git
+cd OpenSTR
 
 # Install all dependencies
 npm install
@@ -45,16 +46,20 @@ npm install
 docker-compose up postgres -d
 
 # Run migrations
-cd api && npm run db:migrate && npm run db:seed
+cd api && npm run db:migrate && npm run db:seed:demo && cd ..
 
-# Start all apps in dev mode (from root)
-npm run dev
+# Start the API and admin panel (from root, in two terminals)
+npm run dev:api
+npm run dev:admin
+
+# Start the Flutter cleaner app
+cd mobile_flutter && flutter run -d chrome --dart-define=API_URL=http://localhost:3000
 ```
 
 This starts:
 - API at `http://localhost:3000`
 - Admin panel at `http://localhost:5173`
-- Expo dev server for the mobile app
+- The Flutter cleaner app in Chrome (or on a device with `flutter run`)
 
 ### Running tests
 
@@ -62,19 +67,21 @@ This starts:
 # API tests
 cd api && npm test
 
-# Admin tests
-cd admin && npm test
+# Admin panel build check
+npm run build --workspace=admin
 
-# All tests from root
-npm test
+# Flutter checks
+cd mobile_flutter && flutter analyze && flutter test
 ```
+
+CI runs all three on every pull request.
 
 ---
 
 ## Code Style
 
 - **TypeScript** throughout — no `any` types
-- **ESLint + Prettier** — run `npm run lint` before committing
+- **Linting**: ESLint isn't set up in the packages yet; until it is, CI runs the typecheck, tests and builds
 - **Commits** — use [Conventional Commits](https://www.conventionalcommits.org/):
   - `feat: add weekly task auto-detection`
   - `fix: resolve photo upload race condition`
@@ -95,7 +102,7 @@ A pre-commit hook runs lint and type-check automatically.
 
 3. Ensure all checks pass:
    ```bash
-   npm run lint && npm test
+   npm test --workspace=api
    ```
 
 4. Push and open a PR against `main`

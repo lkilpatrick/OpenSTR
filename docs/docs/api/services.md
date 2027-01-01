@@ -56,6 +56,9 @@ The sync process:
 
 Sends push notifications to mobile devices via the Expo Push API.
 
+> **Status:** the Flutter app has no push package yet, so these notifications don't reach phones. Tracked in [#48](https://github.com/lkilpatrick/OpenSTR/issues/48).
+
+
 ### `sendPushNotification(payload)`
 
 Sends a single push notification to an Expo push token.

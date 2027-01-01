@@ -271,6 +271,7 @@ Built with Flutter for iOS, Android, and Web.
 - **3-tab navigation**: Schedule, History, Profile
 - **Photo evidence**: Before/after photos with metadata and expandable viewer
 - **Real-time status**: Pull-to-refresh with auto-refresh after session submission
+- **Push notifications**: not delivered to the Flutter app yet ([#48](https://github.com/lkilpatrick/OpenSTR/issues/48)); the API's push code targets Expo
 
 **Development:**
 ```bash
@@ -301,7 +302,8 @@ flutter run --dart-define=API_URL=http://localhost:3000
 - [x] Auto-seed room checklists from cleaning standards on room creation
 - [ ] VRBO / Booking.com iCal support
 - [ ] Direct booking calendar (no OTA)
-- [ ] Native iOS / Android app builds
+- [ ] Native iOS / Android app builds (App Store release: milestones M13 and M14 first)
+- [ ] Push notifications for the Flutter app
 - [ ] Zapier / webhook integrations
 - [ ] Multi-language support
 
@@ -346,7 +348,7 @@ See [LICENSE](./LICENSE) for full terms.
 
 Created by **lkilpatrick** in 2026.
 
-Built on: Express, React, React Native, PostgreSQL, Expo, and many other excellent open source projects. See [ATTRIBUTION.md](./ATTRIBUTION.md) for the full list.
+Built on: Express, Better Auth, PostgreSQL, React, Vite, Flutter, and many other excellent open source projects. See [ATTRIBUTION.md](./ATTRIBUTION.md) for the full list.
 
 ---
 
