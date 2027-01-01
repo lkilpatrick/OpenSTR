@@ -14,7 +14,8 @@ class NetworkService extends ChangeNotifier {
   bool _devOverride = false;
   DateTime? _lastCheck;
 
-  bool get isLocal => _devOverride || _isLocal;
+  /// The dev override only counts in debug builds.
+  bool get isLocal => (kDebugMode && _devOverride) || _isLocal;
   bool get checking => _checking;
   bool get devOverride => _devOverride;
 
