@@ -171,6 +171,9 @@ The webhook requires the `X-Webhook-Secret` header matching the `WEBHOOK_SECRET`
 
 Notifications are delivered via the **Expo Push API** to cleaners' mobile devices.
 
+> **Status:** the Flutter app has no push package yet, so these notifications don't reach phones. Tracked in [#48](https://github.com/lkilpatrick/OpenSTR/issues/48).
+
+
 ---
 
 ## Issues
