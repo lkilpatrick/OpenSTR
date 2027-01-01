@@ -1,13 +1,14 @@
 import { Router, Request, Response } from 'express';
 import { pool } from '../db/pool';
+import { matchesSecret } from '../lib/secrets';
 
 const router = Router();
 
 // POST /webhook/home-assistant — August lock trigger
 // Home Assistant calls this when the door lock changes state
 router.post('/home-assistant', async (req: Request, res: Response): Promise<void> => {
-  const secret = req.headers['x-webhook-secret'];
-  if (secret !== process.env.WEBHOOK_SECRET) {
+  // Refused when WEBHOOK_SECRET is unset, so an unconfigured server never accepts webhooks.
+  if (!matchesSecret(req.headers['x-webhook-secret'], process.env.WEBHOOK_SECRET)) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
   }

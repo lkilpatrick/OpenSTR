@@ -2,10 +2,11 @@ import { betterAuth } from 'better-auth';
 import { bearer } from 'better-auth/plugins';
 import { Pool } from 'pg';
 import bcrypt from 'bcrypt';
+import { resolveAuthSecret } from './secrets';
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
-  secret: process.env.BETTER_AUTH_SECRET ?? process.env.JWT_SECRET ?? 'openstr-dev-secret-key-change-in-production-32ch',
+  secret: resolveAuthSecret(),
   database: new Pool({
     connectionString: process.env.DATABASE_URL,
   }),

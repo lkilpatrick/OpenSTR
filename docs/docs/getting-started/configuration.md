@@ -16,14 +16,14 @@
 | `JWT_REFRESH_SECRET` | — | Secret for JWT refresh token signing |
 | `JWT_EXPIRY` | — | JWT token expiry duration |
 | `JWT_REFRESH_EXPIRY` | — | JWT refresh token expiry duration |
-| `BETTER_AUTH_SECRET` | — | Secret for Better-Auth session management |
+| `BETTER_AUTH_SECRET` | — | Secret for Better-Auth session management. Required in production (32+ characters); the API will not start without it |
 | `BETTER_AUTH_URL` | — | Better-Auth base URL |
 | `PORT` | `3000` | API server port |
 | `NODE_ENV` | `development` | Environment mode |
 | `ADMIN_URL` | `http://localhost:5173` | Admin panel URL (for CORS) |
 | `ALLOWED_ORIGINS` | — | Comma-separated list of allowed CORS origins |
 | `PHOTO_STORAGE_PATH` | `/photos` | Filesystem path for photo uploads |
-| `WEBHOOK_SECRET` | — | Shared secret for Home Assistant webhooks |
+| `WEBHOOK_SECRET` | — | Shared secret for Home Assistant webhooks. If unset, the webhook refuses every request |
 
 ### Admin Panel Configuration
 
