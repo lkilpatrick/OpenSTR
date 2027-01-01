@@ -10,6 +10,13 @@ class ApiService {
   final StorageService _storage = StorageService();
   void Function()? onUnauthenticated;
 
+  /// Headers for image requests (Image.network), which don't go through Dio.
+  /// Photos are only served to signed-in users.
+  Map<String, String> get imageHeaders {
+    final token = _storage.cachedAccessToken;
+    return token == null ? const {} : {'Authorization': 'Bearer $token'};
+  }
+
   ApiService._() {
     dio = Dio(BaseOptions(
       baseUrl: const String.fromEnvironment(

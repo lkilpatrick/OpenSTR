@@ -1361,6 +1361,7 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
                   borderRadius: BorderRadius.circular(6),
                   child: Image.network(
                     imageUrl,
+                    headers: ApiService().imageHeaders,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       color: OceanTheme.surface,
