@@ -198,10 +198,6 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
     }
   }
 
-  Future<void> _handleIssuePhoto() async {
-    await _takePhoto('issue');
-  }
-
   // Submitted issues for this session (title + id for display)
   final List<Map<String, String>> _submittedIssues = [];
 
