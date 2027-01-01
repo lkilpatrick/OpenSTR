@@ -12,7 +12,7 @@ const VALID_TRANSITIONS: Record<SessionStatus, SessionStatus[]> = {
   accepted: ['in_progress'],
   in_progress: ['submitted'],
   submitted: ['approved', 'rejected'],
-  approved: [],
+  approved: ['rejected'], // owner reopens an approved clean
   rejected: ['in_progress'],
 };
 
