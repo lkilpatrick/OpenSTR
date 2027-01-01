@@ -1,5 +1,6 @@
 # OpenSTR
 
+[![CI](https://github.com/lkilpatrick/OpenSTR/actions/workflows/ci.yml/badge.svg)](https://github.com/lkilpatrick/OpenSTR/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Self-hosted](https://img.shields.io/badge/deployment-self--hosted-teal)](https://github.com/lkilpatrick/OpenSTR)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
