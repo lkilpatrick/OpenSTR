@@ -151,3 +151,37 @@ describe('DELETE /users/properties/:propertyId/cleaners/:userId', () => {
     expect(res.status).toBe(200);
   });
 });
+
+describe('owner-only role changes', () => {
+  it('refuses an admin creating an owner account', async () => {
+    currentUser = { userId: 'a1', role: 'admin', propertyIds: [] };
+    const res = await request(buildApp())
+      .post('/users')
+      .send({ email: 'x@example.com', name: 'X', password: 'longpassword', role: 'owner' });
+    expect(res.status).toBe(403);
+    expect(mockQuery).not.toHaveBeenCalled();
+  });
+
+  it('refuses an admin granting the admin role', async () => {
+    currentUser = { userId: 'a1', role: 'admin', propertyIds: [] };
+    const res = await request(buildApp()).patch('/users/u2').send({ role: 'admin' });
+    expect(res.status).toBe(403);
+  });
+
+  it('refuses an admin editing an owner account', async () => {
+    currentUser = { userId: 'a1', role: 'admin', propertyIds: [] };
+    mockQuery.mockResolvedValueOnce({ rows: [{ role: 'owner' }] });
+    const res = await request(buildApp()).patch('/users/o1').send({ password: 'newpassword' });
+    expect(res.status).toBe(403);
+  });
+
+  it('lets an admin update a cleaner', async () => {
+    currentUser = { userId: 'a1', role: 'admin', propertyIds: [] };
+    mockQuery
+      .mockResolvedValueOnce({ rows: [{ role: 'cleaner' }] }) // target role
+      .mockResolvedValueOnce({ rows: [{ id: 'c1', name: 'Sam' }] }) // UPDATE
+      .mockResolvedValueOnce({ rows: [{ id: 'c1', name: 'Sam' }] }); // SELECT final
+    const res = await request(buildApp()).patch('/users/c1').send({ name: 'Sam' });
+    expect(res.status).toBe(200);
+  });
+});

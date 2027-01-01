@@ -11,6 +11,9 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    // Accounts are created by an owner or admin (POST /users) or by the
+    // seed scripts, never by self sign-up.
+    disableSignUp: true,
     password: {
       hash: (password: string) => bcrypt.hash(password, 12),
       verify: ({ hash, password }: { hash: string; password: string }) => bcrypt.compare(password, hash),

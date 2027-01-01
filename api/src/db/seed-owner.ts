@@ -5,7 +5,8 @@
  * Usage: npx tsx src/db/seed-owner.ts
  */
 import 'dotenv/config';
-import { auth } from '../lib/auth';
+import crypto from 'crypto';
+import bcrypt from 'bcrypt';
 import { pool } from './pool';
 
 async function seedOwner() {
@@ -24,31 +25,28 @@ async function seedOwner() {
     process.exit(0);
   }
 
-  // Create user via better-auth's server API
+  // Create the user and its Better Auth credential row directly
+  // (self sign-up is disabled, so auth.api.signUpEmail is refused).
   console.log(`Creating owner account for ${email}...`);
   try {
-    const result = await auth.api.signUpEmail({
-      body: {
-        email,
-        password,
-        name,
-      },
-    });
-
-    if (!result?.user?.id) {
-      console.error('Failed to create user:', result);
-      await pool.end();
-      process.exit(1);
-    }
-
-    // Set role to owner (better-auth doesn't allow setting role on signup for security)
-    await pool.query('UPDATE users SET role = $1 WHERE id = $2', ['owner', result.user.id]);
+    const userId = crypto.randomUUID();
+    const passwordHash = await bcrypt.hash(password, 12);
+    await pool.query(
+      `INSERT INTO users (id, email, name, role, active, email_verified, created_at, updated_at)
+       VALUES ($1, $2, $3, 'owner', true, false, now(), now())`,
+      [userId, email, name]
+    );
+    await pool.query(
+      `INSERT INTO account (id, user_id, account_id, provider_id, password, created_at, updated_at)
+       VALUES ($1, $2, $3, 'credential', $4, now(), now())`,
+      [crypto.randomUUID(), userId, userId, passwordHash]
+    );
 
     console.log('Owner account created successfully!');
     console.log(`  Email: ${email}`);
     console.log(`  Name: ${name}`);
     console.log(`  Password: ${password}`);
-    console.log(`  User ID: ${result.user.id}`);
+    console.log(`  User ID: ${userId}`);
     console.log('\n⚠️  Change the password after first login!\n  Tip: set OWNER_EMAIL, OWNER_NAME, OWNER_PASSWORD in your .env to customise.');
   } catch (err) {
     console.error('Error creating owner:', err);

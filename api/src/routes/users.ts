@@ -6,6 +6,8 @@ import { requireAuth, requireRole, type AuthRequest } from '../middleware/auth';
 const router = Router();
 router.use(requireAuth);
 
+const PRIVILEGED_ROLES = ['owner', 'admin'];
+
 // GET /users — list all users (owner/admin only)
 router.get('/', requireRole('owner', 'admin'), async (_req, res: Response): Promise<void> => {
   const result = await pool.query(
@@ -25,6 +27,10 @@ router.post('/', requireRole('owner', 'admin'), async (req: AuthRequest, res: Re
   }
   const validRoles = ['guest', 'cleaner', 'admin', 'owner'];
   const userRole = validRoles.includes(role ?? '') ? role! : 'cleaner';
+  if (PRIVILEGED_ROLES.includes(userRole) && req.user!.role !== 'owner') {
+    res.status(403).json({ error: 'Only owners can create owner or admin accounts' });
+    return;
+  }
 
   // Check for duplicate email
   const existing = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
@@ -70,6 +76,18 @@ router.get('/:userId', requireRole('owner', 'admin'), async (req: AuthRequest, r
 
 // PATCH /users/:userId (update name, email, password, active, push_token, role, cleaning_rate)
 router.patch('/:userId', requireRole('owner', 'admin'), async (req: AuthRequest, res: Response): Promise<void> => {
+  // Admins can manage cleaners, but only owners can grant owner/admin or edit an owner's account.
+  if (req.user!.role !== 'owner') {
+    if (req.body.role !== undefined && PRIVILEGED_ROLES.includes(req.body.role)) {
+      res.status(403).json({ error: 'Only owners can grant owner or admin roles' });
+      return;
+    }
+    const target = await pool.query<{ role: string }>('SELECT role FROM users WHERE id = $1', [req.params.userId]);
+    if (target.rows[0]?.role === 'owner') {
+      res.status(403).json({ error: 'Only owners can edit an owner account' });
+      return;
+    }
+  }
   const fields = ['name', 'email', 'active', 'push_token', 'role', 'cleaning_rate'];
   const updates: string[] = [];
   const values: unknown[] = [];
